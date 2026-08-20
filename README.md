@@ -1,4 +1,4 @@
-# 🎬 YouTube Full HD (1080p) Video Downloader
+# 🎬 YTD-Pro — YouTube Full HD (1080p) Video Downloader
 
 A powerful Python application designed to download YouTube videos in **Full HD (1080p)** quality with high-definition audio. YouTube delivers 1080p and higher resolution streams separately; this application uses `yt-dlp` and automatically manages **FFmpeg** to merge video and audio streams seamlessly into standard MP4 files.
 

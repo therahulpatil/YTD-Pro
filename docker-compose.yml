@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: youtube-downloader-hd
+    container_name: ytd-pro
     ports:
       - "5000:5000"
     volumes:
