@@ -37,56 +37,81 @@ def cli_progress_callback(data):
 
 def main():
     print(f"\n{Fore.CYAN}{Style.BRIGHT}==================================================")
-    print(f"    🎬 YOUTUBE FULL HD (1080p) VIDEO DOWNLOADER    ")
+    print(f"    🎬 YTD-Pro v2.0 — FULL HD & PLAYLIST DOWNLOADER ")
     print(f"=================================================={Style.RESET_ALL}\n")
 
     if len(sys.argv) > 1:
         url = sys.argv[1]
     else:
-        url = input(f"{Fore.WHITE}{Style.BRIGHT}Enter YouTube Video URL: {Style.RESET_ALL}").strip()
+        url = input(f"{Fore.WHITE}{Style.BRIGHT}Enter YouTube Video or Playlist URL: {Style.RESET_ALL}").strip()
 
     if not url:
         print(f"{Fore.RED}Error: No URL provided. Exiting.{Style.RESET_ALL}")
         return
 
-    print(f"\n{Fore.YELLOW}🔍 Fetching video details...{Style.RESET_ALL}")
+    print(f"\n{Fore.YELLOW}🔍 Fetching URL details...{Style.RESET_ALL}")
     try:
         info = extract_info(url)
+    except Exception as e:
+        print(f"{Fore.RED}❌ Error fetching details: {e}{Style.RESET_ALL}")
+        return
+
+    quality_map = {'1': '1080p', '2': '720p', '3': '4k', '4': 'audio'}
+    output_directory = os.path.join(os.getcwd(), "downloads")
+
+    if info.get('is_playlist'):
+        print(f"\n{Fore.GREEN}✔ Playlist Found:{Style.RESET_ALL}")
+        print(f"  {Style.BRIGHT}Title:{Style.RESET_ALL} {info['title']}")
+        print(f"  {Style.BRIGHT}Videos:{Style.RESET_ALL} {info['video_count']} items")
+
+        print(f"\n{Fore.CYAN}Select Download Quality for Playlist:{Style.RESET_ALL}")
+        print("  [1] 1080p Full HD (Recommended)")
+        print("  [2] 720p HD")
+        print("  [3] 4K (2160p Ultra HD)")
+        print("  [4] Audio Only (MP3)")
+
+        choice = input(f"{Style.BRIGHT}Choice [1-4] (Default 1): {Style.RESET_ALL}").strip()
+        resolution = quality_map.get(choice, '1080p')
+
+        confirm = input(f"\nDownload all {info['video_count']} videos in {resolution.upper()}? [Y/n]: ").strip().lower()
+        if confirm == 'n':
+            print("Operation canceled.")
+            return
+
+        print(f"\n{Fore.GREEN}🚀 Starting Batch Download of {info['video_count']} videos...{Style.RESET_ALL}\n")
+        
+        for idx, entry in enumerate(info['entries'], 1):
+            print(f"\n{Fore.CYAN}[{idx}/{info['video_count']}] Downloading: {entry['title']}{Style.RESET_ALL}")
+            res = download_video(entry['url'], output_dir=output_directory, resolution=resolution, progress_callback=cli_progress_callback)
+            if res.get('error'):
+                print(f"\n{Fore.RED}❌ Failed: {res['error']}{Style.RESET_ALL}")
+            else:
+                print(f"\n{Fore.GREEN}✔ Saved to: {res['file_path']}{Style.RESET_ALL}")
+
+        print(f"\n{Fore.GREEN}{Style.BRIGHT}🎉 ALL PLAYLIST DOWNLOADS COMPLETED!{Style.RESET_ALL}\n")
+
+    else:
         print(f"\n{Fore.GREEN}✔ Video Found:{Style.RESET_ALL}")
         print(f"  {Style.BRIGHT}Title:{Style.RESET_ALL} {info['title']}")
         print(f"  {Style.BRIGHT}Channel:{Style.RESET_ALL} {info['uploader']}")
         print(f"  {Style.BRIGHT}Duration:{Style.RESET_ALL} {info['duration']}")
-        print(f"  {Style.BRIGHT}Available:{Style.RESET_ALL} {', '.join(info['available_resolutions'])}")
-    except Exception as e:
-        print(f"{Fore.RED}❌ Error fetching video details: {e}{Style.RESET_ALL}")
-        return
 
-    print(f"\n{Fore.CYAN}Select Download Quality:{Style.RESET_ALL}")
-    print("  [1] 1080p Full HD (Recommended)")
-    print("  [2] 720p HD")
-    print("  [3] 4K (2160p Ultra HD)")
-    print("  [4] Audio Only (MP3)")
-    
-    choice = input(f"{Style.BRIGHT}Choice [1-4] (Default is 1 - 1080p): {Style.RESET_ALL}").strip()
-    
-    quality_map = {
-        '1': '1080p',
-        '2': '720p',
-        '3': '4k',
-        '4': 'audio'
-    }
-    resolution = quality_map.get(choice, '1080p')
+        print(f"\n{Fore.CYAN}Select Download Quality:{Style.RESET_ALL}")
+        print("  [1] 1080p Full HD (Recommended)")
+        print("  [2] 720p HD")
+        print("  [3] 4K (2160p Ultra HD)")
+        print("  [4] Audio Only (MP3)")
 
-    print(f"\n{Fore.GREEN}🚀 Starting download in {resolution.upper()} quality...{Style.RESET_ALL}\n")
-    
-    output_directory = os.path.join(os.getcwd(), "downloads")
-    res = download_video(url, output_dir=output_directory, resolution=resolution, progress_callback=cli_progress_callback)
+        choice = input(f"{Style.BRIGHT}Choice [1-4] (Default 1): {Style.RESET_ALL}").strip()
+        resolution = quality_map.get(choice, '1080p')
 
-    if res.get('error'):
-        print(f"\n{Fore.RED}❌ Download Failed: {res['error']}{Style.RESET_ALL}")
-    else:
-        print(f"\n\n{Fore.GREEN}{Style.BRIGHT}🎉 SUCCESS! Download Completed successfully!{Style.RESET_ALL}")
-        print(f"{Fore.WHITE}Saved to: {Style.BRIGHT}{res['file_path']}{Style.RESET_ALL}\n")
+        print(f"\n{Fore.GREEN}🚀 Starting download in {resolution.upper()} quality...{Style.RESET_ALL}\n")
+        res = download_video(url, output_dir=output_directory, resolution=resolution, progress_callback=cli_progress_callback)
+
+        if res.get('error'):
+            print(f"\n{Fore.RED}❌ Download Failed: {res['error']}{Style.RESET_ALL}")
+        else:
+            print(f"\n\n{Fore.GREEN}{Style.BRIGHT}🎉 SUCCESS! Video saved to: {res['file_path']}{Style.RESET_ALL}\n")
 
 if __name__ == "__main__":
     main()

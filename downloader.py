@@ -4,22 +4,51 @@ from utils import get_ffmpeg_path, format_bytes, format_seconds
 
 def extract_info(url: str) -> dict:
     """
-    Extracts metadata for a YouTube video URL without downloading.
-    Returns structured dictionary with title, duration, author, thumbnail, etc.
+    Extracts metadata for a YouTube URL (single video, playlist, or channel) without downloading.
+    Returns structured dictionary with type indicator and video entries list if playlist.
     """
     ydl_opts = {
         'quiet': True,
         'no_warnings': True,
         'skip_download': True,
+        'extract_flat': 'in_playlist',
     }
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)
         
-    # Standardize metadata
-    duration = info.get('duration', 0)
+    result_type = info.get('_type', 'video')
     
-    # Extract resolution options
+    if result_type == 'playlist' or 'entries' in info:
+        entries = info.get('entries', [])
+        cleaned_entries = []
+        for index, e in enumerate(entries, 1):
+            if not e:
+                continue
+            video_url = e.get('url') or e.get('webpage_url') or f"https://www.youtube.com/watch?v={e.get('id')}"
+            dur = e.get('duration', 0)
+            cleaned_entries.append({
+                'index': index,
+                'id': e.get('id'),
+                'title': e.get('title', f'Video #{index}'),
+                'url': video_url,
+                'duration': format_seconds(dur) if dur else 'N/A',
+                'duration_seconds': dur,
+                'uploader': e.get('uploader') or e.get('channel') or info.get('title', 'Playlist Video'),
+                'thumbnail': e.get('thumbnails', [{}])[-1].get('url') if e.get('thumbnails') else None
+            })
+            
+        return {
+            'is_playlist': True,
+            'title': info.get('title', 'YouTube Playlist'),
+            'uploader': info.get('uploader') or info.get('channel', 'YouTube Channel'),
+            'video_count': len(cleaned_entries),
+            'entries': cleaned_entries,
+            'available_resolutions': ['1080p', '720p', '4K', '480p', '360p', 'audio']
+        }
+
+    # Standard Single Video
+    duration = info.get('duration', 0)
     formats = info.get('formats', [])
     heights = set()
     for f in formats:
@@ -31,11 +60,11 @@ def extract_info(url: str) -> dict:
     sorted_heights = sorted(list(heights), reverse=True)
     res_list = [f"{h}p" for h in sorted_heights]
     
-    # Ensure 1080p is prominently listed if available or as default
     if "1080p" not in res_list and any(h >= 1080 for h in heights):
         res_list.append("1080p")
         
     return {
+        'is_playlist': False,
         'id': info.get('id'),
         'title': info.get('title', 'Unknown Title'),
         'uploader': info.get('uploader', info.get('channel', 'Unknown Channel')),
@@ -60,10 +89,12 @@ def get_format_selector(resolution: str) -> str:
     }
     return res_map.get(resolution.lower(), res_map['1080p'])
 
-def download_video(url: str, output_dir: str = "downloads", resolution: str = "1080p", progress_callback=None) -> dict:
+def download_video(url: str, output_dir: str = "downloads", resolution: str = "1080p", 
+                   progress_callback=None, cancel_event=None) -> dict:
     """
     Downloads YouTube video at target resolution (defaulting to 1080p Full HD).
     Uses FFmpeg automatically to merge separate high-definition video and audio streams.
+    Supports cancel_event checking.
     """
     os.makedirs(output_dir, exist_ok=True)
     ffmpeg_path = get_ffmpeg_path()
@@ -71,6 +102,9 @@ def download_video(url: str, output_dir: str = "downloads", resolution: str = "1
     download_result = {'file_path': None, 'title': None, 'error': None}
     
     def internal_hook(d):
+        if cancel_event and cancel_event.is_set():
+            raise Exception("Download canceled.")
+
         if progress_callback:
             status = d.get('status')
             if status == 'downloading':
@@ -90,7 +124,7 @@ def download_video(url: str, output_dir: str = "downloads", resolution: str = "1
                     'speed': f"{format_bytes(speed)}/s" if speed else "N/A",
                     'eta': format_seconds(eta) if eta else "N/A"
                 })
-            elif status == 'finished':
+            elif status == 'merging':
                 progress_callback({
                     'status': 'merging',
                     'percent': 99.0,
@@ -102,7 +136,7 @@ def download_video(url: str, output_dir: str = "downloads", resolution: str = "1
         'outtmpl': os.path.join(output_dir, '%(title)s.%(ext)s'),
         'merge_output_format': 'mp4',
         'ffmpeg_location': ffmpeg_path,
-        'quiet': False,
+        'quiet': True,
         'no_warnings': True,
         'progress_hooks': [internal_hook],
     }
@@ -141,5 +175,6 @@ def download_video(url: str, output_dir: str = "downloads", resolution: str = "1
                 'status': 'error',
                 'error': str(e)
             })
+        raise e
 
     return download_result

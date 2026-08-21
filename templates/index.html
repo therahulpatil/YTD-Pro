@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Full HD (1080p) Video Downloader</title>
+    <title>YTD-Pro v2.0 — Playlist Downloader & Queue Manager</title>
     <!-- Google Fonts & Font Awesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -11,13 +11,16 @@
         :root {
             --bg-color: #0f172a;
             --card-bg: #1e293b;
+            --card-inner: #0f172a;
             --primary: #ef4444;
             --primary-hover: #dc2626;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #6366f1;
+            --accent-hover: #4f46e5;
             --border-color: #334155;
             --success: #22c55e;
+            --warning: #f59e0b;
         }
 
         * {
@@ -38,13 +41,13 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
         }
 
         header {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
         }
 
         header i {
@@ -67,22 +70,22 @@
             margin-top: 0.4rem;
         }
 
-        .badge-1080p {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            padding: 0.25rem 0.6rem;
+        .version-badge {
+            background: linear-gradient(135deg, #ef4444, #6366f1);
+            color: white;
+            padding: 0.2rem 0.6rem;
             border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
             margin-left: 0.5rem;
+            vertical-align: middle;
         }
 
         .card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            padding: 2rem;
+            padding: 1.8rem;
             margin-bottom: 1.5rem;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
         }
@@ -94,7 +97,7 @@
 
         input[type="text"] {
             flex: 1;
-            background-color: #0f172a;
+            background-color: var(--card-inner);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             padding: 0.9rem 1.2rem;
@@ -114,8 +117,8 @@
             color: white;
             border: none;
             border-radius: 10px;
-            padding: 0.9rem 1.5rem;
-            font-size: 1rem;
+            padding: 0.85rem 1.4rem;
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
@@ -129,6 +132,34 @@
             transform: translateY(-1px);
         }
 
+        button.btn-accent {
+            background-color: var(--accent);
+        }
+        button.btn-accent:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button.btn-secondary {
+            background-color: #334155;
+            color: var(--text-main);
+        }
+        button.btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        button.btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.82rem;
+            border-radius: 6px;
+        }
+
+        button.btn-success {
+            background-color: var(--success);
+        }
+        button.btn-success:hover {
+            background-color: #16a34a;
+        }
+
         button:disabled {
             opacity: 0.6;
             cursor: not-allowed;
@@ -139,41 +170,35 @@
             display: none !important;
         }
 
-        /* Video Info Styling */
-        .video-card {
+        /* Single Video Preview */
+        .video-card-body {
             display: flex;
             gap: 1.5rem;
             align-items: flex-start;
         }
-
         @media (max-width: 640px) {
-            .video-card {
-                flex-direction: column;
-            }
-            .input-group {
+            .video-card-body, .input-group {
                 flex-direction: column;
             }
         }
 
-        .thumbnail-container {
+        .thumb-box {
             position: relative;
-            width: 240px;
+            width: 220px;
             flex-shrink: 0;
             border-radius: 10px;
             overflow: hidden;
         }
-
-        .thumbnail-container img {
+        .thumb-box img {
             width: 100%;
             display: block;
-            border-radius: 10px;
         }
 
-        .duration-badge {
+        .duration-tag {
             position: absolute;
-            bottom: 8px;
-            right: 8px;
-            background: rgba(0, 0, 0, 0.8);
+            bottom: 6px;
+            right: 6px;
+            background: rgba(0, 0, 0, 0.85);
             color: white;
             font-size: 0.75rem;
             padding: 2px 6px;
@@ -181,80 +206,149 @@
             font-weight: 600;
         }
 
-        .video-details {
-            flex: 1;
+        /* Playlist Item Table */
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        .video-title {
-            font-size: 1.15rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            line-height: 1.4;
+        .playlist-list {
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background-color: var(--card-inner);
+            margin: 1rem 0;
         }
 
-        .video-author {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1.2rem;
+        .playlist-item {
             display: flex;
             align-items: center;
-            gap: 0.4rem;
-        }
-
-        .options-row {
-            display: flex;
             gap: 1rem;
-            align-items: center;
-            margin-top: 1rem;
-            flex-wrap: wrap;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        .playlist-item:last-child {
+            border-bottom: none;
+        }
+        .playlist-item img {
+            width: 70px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
         }
 
         select {
-            background-color: #0f172a;
+            background-color: var(--card-inner);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 0.7rem 1rem;
+            padding: 0.6rem 0.9rem;
             color: var(--text-main);
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             outline: none;
-            cursor: pointer;
         }
 
-        /* Progress Bar */
-        .progress-section {
-            margin-top: 1rem;
-        }
-
-        .progress-header {
+        /* Queue Dashboard */
+        .queue-header {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .stat-pills {
+            display: flex;
+            gap: 0.8rem;
+        }
+        .pill {
+            background-color: var(--card-inner);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 500;
             color: var(--text-muted);
         }
-
-        .progress-bar-bg {
-            background-color: #0f172a;
-            height: 12px;
-            border-radius: 6px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
+        .pill strong {
+            color: var(--text-main);
         }
 
+        .job-row {
+            background-color: var(--card-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .job-info-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .job-title-box {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            overflow: hidden;
+        }
+        .job-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 450px;
+        }
+
+        .badge-status {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-queued { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+        .status-downloading { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        .status-merging { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .status-completed { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .status-canceled { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+
+        .progress-bar-bg {
+            background-color: #1e293b;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.4rem 0;
+        }
         .progress-bar-fill {
             background: linear-gradient(90deg, #ef4444, #6366f1);
             height: 100%;
             width: 0%;
             transition: width 0.3s ease;
-            border-radius: 6px;
         }
 
-        .download-stats {
+        .job-meta {
             display: flex;
             justify-content: space-between;
-            margin-top: 0.75rem;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+
+        .batch-card {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
         }
 
         .alert-error {
@@ -267,21 +361,8 @@
             font-size: 0.95rem;
         }
 
-        .btn-success {
-            background-color: var(--success);
-        }
-
-        .btn-success:hover {
-            background-color: #16a34a;
-        }
-
-        .spinner {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            100% { transform: rotate(360deg); }
-        }
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -289,103 +370,135 @@
     <div class="container">
         <header>
             <i class="fa-brands fa-youtube"></i>
-            <h1>YouTube Downloader <span class="badge-1080p">FULL HD 1080p</span></h1>
-            <p>Download high-definition videos with merged high-quality audio</p>
+            <h1>YTD-Pro <span class="version-badge">v2.0</span></h1>
+            <p>Full HD (1080p) Video, Playlist Batch Downloader & Queue Manager</p>
         </header>
 
         <!-- URL Input Card -->
         <div class="card">
             <div class="input-group">
-                <input type="text" id="urlInput" placeholder="Paste YouTube link here... (e.g. https://www.youtube.com/watch?v=...)" autocomplete="off">
-                <button id="fetchBtn" onclick="fetchVideoInfo()">
-                    <i class="fa-solid fa-magnifying-glass"></i> Fetch Video
+                <input type="text" id="urlInput" placeholder="Paste YouTube Video, Playlist or Channel URL..." autocomplete="off">
+                <button id="fetchBtn" onclick="fetchMetadata()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Fetch & Preview
                 </button>
             </div>
         </div>
 
-        <!-- Error Message -->
+        <!-- Error Alert -->
         <div id="errorAlert" class="alert-error hidden">
             <i class="fa-solid fa-triangle-exclamation"></i> <span id="errorText">An error occurred.</span>
         </div>
 
-        <!-- Video Preview Card -->
-        <div id="videoCard" class="card hidden">
-            <div class="video-card">
-                <div class="thumbnail-container">
-                    <img id="thumbImg" src="" alt="Thumbnail">
-                    <span id="durationBadge" class="duration-badge">00:00</span>
+        <!-- Single Video Card -->
+        <div id="singleCard" class="card hidden">
+            <div class="video-card-body">
+                <div class="thumb-box">
+                    <img id="singleThumb" src="" alt="Thumbnail">
+                    <span id="singleDuration" class="duration-tag">00:00</span>
                 </div>
-                <div class="video-details">
-                    <div id="videoTitle" class="video-title">Video Title</div>
-                    <div class="video-author">
-                        <i class="fa-solid fa-circle-user"></i> <span id="videoAuthor">Channel Name</span>
-                    </div>
+                <div style="flex: 1;">
+                    <h3 id="singleTitle" style="font-size: 1.1rem; margin-bottom: 0.4rem;">Video Title</h3>
+                    <p id="singleAuthor" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Channel Name</p>
 
-                    <div class="options-row">
-                        <label for="qualitySelect" style="font-size: 0.9rem; font-weight: 500;">Quality:</label>
-                        <select id="qualitySelect">
+                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <label style="font-size: 0.9rem; font-weight: 500;">Quality:</label>
+                        <select id="singleRes">
                             <option value="1080p" selected>1080p Full HD (Recommended)</option>
                             <option value="720p">720p HD</option>
                             <option value="4k">4K Ultra HD (2160p)</option>
-                            <option value="480p">480p Standard</option>
-                            <option value="360p">360p Low</option>
+                            <option value="480p">480p</option>
+                            <option value="360p">360p</option>
                             <option value="audio">Audio Only (MP3)</option>
                         </select>
 
-                        <button id="downloadBtn" onclick="startDownload()">
-                            <i class="fa-solid fa-download"></i> Start Download
+                        <button class="btn-accent" onclick="enqueueSingle()">
+                            <i class="fa-solid fa-plus"></i> Add to Queue
                         </button>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Download Progress Section -->
-            <div id="progressSection" class="progress-section hidden">
-                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
-                <div class="progress-header">
-                    <span id="statusText"><i class="fa-solid fa-spinner spinner"></i> Downloading video...</span>
-                    <span id="percentText">0%</span>
+        <!-- Playlist Card -->
+        <div id="playlistCard" class="card hidden">
+            <div class="playlist-header">
+                <div>
+                    <h3 id="plTitle" style="font-size: 1.2rem;">Playlist Title</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem;">
+                        <i class="fa-solid fa-layer-group"></i> <span id="plCount">0</span> videos found
+                    </p>
                 </div>
-                <div class="progress-bar-bg">
-                    <div id="progressBar" class="progress-bar-fill"></div>
-                </div>
-                <div class="download-stats">
-                    <span><i class="fa-solid fa-hard-drive"></i> <span id="sizeText">0 B / 0 B</span></span>
-                    <span><i class="fa-solid fa-bolt"></i> <span id="speedText">0 MB/s</span></span>
-                    <span><i class="fa-solid fa-clock"></i> ETA: <span id="etaText">00:00</span></span>
-                </div>
+                <div style="display: flex; gap: 0.8rem; align-items: center;">
+                    <select id="plRes">
+                        <option value="1080p" selected>1080p Full HD</option>
+                        <option value="720p">720p HD</option>
+                        <option value="4k">4K Ultra HD</option>
+                        <option value="audio">Audio Only (MP3)</option>
+                    </select>
 
-                <div id="completeAction" class="hidden" style="margin-top: 1.2rem; text-align: center;">
-                    <a id="saveFileBtn" href="#" class="button btn-success" style="text-decoration: none; display: inline-flex; padding: 0.9rem 1.8rem; border-radius: 10px; font-weight: 600; color: white; gap: 0.5rem;">
-                        <i class="fa-solid fa-file-arrow-down"></i> Save HD Video File to Computer
-                    </a>
+                    <button class="btn-accent" onclick="enqueuePlaylistBatch()">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Download Selected (<span id="selectedCount">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.85rem;">
+                <label style="cursor: pointer;"><input type="checkbox" id="selectAllCb" checked onchange="toggleSelectAll(this.checked)"> Select All</label>
+            </div>
+
+            <div id="playlistItemsList" class="playlist-list">
+                <!-- Dynamic Items -->
+            </div>
+        </div>
+
+        <!-- Queue Manager Dashboard Card -->
+        <div class="card">
+            <div class="queue-header">
+                <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-list-check" style="color: var(--accent);"></i> Download Queue
+                </h3>
+                <div class="stat-pills">
+                    <span class="pill">Active: <strong id="statActive">0</strong></span>
+                    <span class="pill">Queued: <strong id="statQueued">0</strong></span>
+                    <span class="pill">Completed: <strong id="statCompleted">0</strong></span>
+                    <button class="btn-secondary btn-sm" onclick="clearCompletedQueue()">
+                        <i class="fa-solid fa-broom"></i> Clear Finished
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Batches -->
+            <div id="activeBatchesContainer"></div>
+
+            <!-- Queue Items List -->
+            <div id="queueList">
+                <div style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.9rem;">
+                    <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; opacity: 0.5;"></i>
+                    No downloads in queue. Paste a YouTube link above to get started!
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let currentUrl = '';
-        let activeJobId = null;
-        let pollInterval = null;
+        let currentMetadata = null;
 
         function showError(msg) {
-            const errorAlert = document.getElementById('errorAlert');
             document.getElementById('errorText').innerText = msg;
-            errorAlert.classList.remove('hidden');
+            document.getElementById('errorAlert').classList.remove('hidden');
         }
 
         function hideError() {
             document.getElementById('errorAlert').classList.add('hidden');
         }
 
-        async function fetchVideoInfo() {
+        async function fetchMetadata() {
             hideError();
             const urlInput = document.getElementById('urlInput');
             const url = urlInput.value.trim();
 
             if (!url) {
-                showError('Please enter a YouTube video URL.');
+                showError("Please enter a valid YouTube video, playlist, or channel URL.");
                 return;
             }
 
@@ -394,126 +507,262 @@
             fetchBtn.innerHTML = `<i class="fa-solid fa-spinner spinner"></i> Fetching...`;
 
             try {
-                const response = await fetch('/api/info', {
+                const res = await fetch('/api/info', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ url: url })
                 });
+                const data = await res.json();
+                if (!res.ok || data.error) throw new Error(data.error || "Failed to fetch metadata.");
 
-                const data = await response.json();
-                if (!response.ok || data.error) {
-                    throw new Error(data.error || 'Failed to fetch video details.');
-                }
-
-                currentUrl = url;
-                displayVideoInfo(data.info);
+                currentMetadata = data.info;
+                renderPreview(data.info);
             } catch (err) {
                 showError(err.message);
-                document.getElementById('videoCard').classList.add('hidden');
+                document.getElementById('singleCard').classList.add('hidden');
+                document.getElementById('playlistCard').classList.add('hidden');
             } finally {
                 fetchBtn.disabled = false;
-                fetchBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Fetch Video`;
+                fetchBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Fetch & Preview`;
             }
         }
 
-        function displayVideoInfo(info) {
-            document.getElementById('thumbImg').src = info.thumbnail;
-            document.getElementById('durationBadge').innerText = info.duration;
-            document.getElementById('videoTitle').innerText = info.title;
-            document.getElementById('videoAuthor').innerText = info.uploader;
+        function renderPreview(info) {
+            if (info.is_playlist) {
+                document.getElementById('singleCard').classList.add('hidden');
+                document.getElementById('plTitle').innerText = info.title;
+                document.getElementById('plCount').innerText = info.video_count;
 
-            // Reset progress section
-            document.getElementById('progressSection').classList.add('hidden');
-            document.getElementById('completeAction').classList.add('hidden');
-            document.getElementById('downloadBtn').disabled = false;
+                const container = document.getElementById('playlistItemsList');
+                container.innerHTML = '';
 
-            document.getElementById('videoCard').classList.remove('hidden');
-        }
-
-        async function startDownload() {
-            hideError();
-            if (!currentUrl) return;
-
-            const resolution = document.getElementById('qualitySelect').value;
-            const downloadBtn = document.getElementById('downloadBtn');
-            downloadBtn.disabled = true;
-
-            const progressSection = document.getElementById('progressSection');
-            progressSection.classList.remove('hidden');
-            document.getElementById('completeAction').classList.add('hidden');
-
-            document.getElementById('statusText').innerHTML = `<i class="fa-solid fa-spinner spinner"></i> Initializing download...`;
-            document.getElementById('progressBar').style.width = '0%';
-            document.getElementById('percentText').innerText = '0%';
-
-            try {
-                const response = await fetch('/api/download', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ url: currentUrl, resolution: resolution })
+                info.entries.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'playlist-item';
+                    row.innerHTML = `
+                        <input type="checkbox" class="pl-item-cb" data-id="${item.id}" checked onchange="updateSelectedCount()">
+                        <img src="${item.thumbnail || 'https://via.placeholder.com/70x40'}" alt="Thumb">
+                        <div style="flex: 1; overflow: hidden;">
+                            <div style="font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                #${item.index} ${item.title}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${item.duration}</div>
+                        </div>
+                    `;
+                    container.appendChild(row);
                 });
 
-                const data = await response.json();
-                if (!response.ok || data.error) {
-                    throw new Error(data.error || 'Failed to start download.');
-                }
+                document.getElementById('selectAllCb').checked = true;
+                updateSelectedCount();
+                document.getElementById('playlistCard').classList.remove('hidden');
+            } else {
+                document.getElementById('playlistCard').classList.add('hidden');
+                document.getElementById('singleThumb').src = info.thumbnail;
+                document.getElementById('singleDuration').innerText = info.duration;
+                document.getElementById('singleTitle').innerText = info.title;
+                document.getElementById('singleAuthor').innerText = info.uploader;
+                document.getElementById('singleCard').classList.remove('hidden');
+            }
+        }
 
-                activeJobId = data.job_id;
-                startPolling(activeJobId);
+        function toggleSelectAll(checked) {
+            document.querySelectorAll('.pl-item-cb').forEach(cb => cb.checked = checked);
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            const count = document.querySelectorAll('.pl-item-cb:checked').length;
+            document.getElementById('selectedCount').innerText = count;
+        }
+
+        async function enqueueSingle() {
+            if (!currentMetadata) return;
+            const res = document.getElementById('singleRes').value;
+
+            try {
+                const response = await fetch('/api/queue/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        mode: 'single',
+                        url: currentMetadata.id ? `https://www.youtube.com/watch?v=${currentMetadata.id}` : document.getElementById('urlInput').value.trim(),
+                        resolution: res,
+                        title: currentMetadata.title,
+                        thumbnail: currentMetadata.thumbnail,
+                        duration: currentMetadata.duration
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok || data.error) throw new Error(data.error || "Failed to enqueue.");
+
+                document.getElementById('singleCard').classList.add('hidden');
+                fetchQueue();
             } catch (err) {
                 showError(err.message);
-                downloadBtn.disabled = false;
             }
         }
 
-        function startPolling(jobId) {
-            if (pollInterval) clearInterval(pollInterval);
+        async function enqueuePlaylistBatch() {
+            if (!currentMetadata || !currentMetadata.is_playlist) return;
+            const res = document.getElementById('plRes').value;
 
-            pollInterval = setInterval(async () => {
-                try {
-                    const res = await fetch(`/api/status/${jobId}`);
-                    const data = await res.json();
+            const selectedIds = new Set();
+            document.querySelectorAll('.pl-item-cb:checked').forEach(cb => selectedIds.add(cb.getAttribute('data-id')));
 
-                    if (!res.ok || data.error) {
-                        clearInterval(pollInterval);
-                        showError(data.error || 'Download failed.');
-                        document.getElementById('downloadBtn').disabled = false;
-                        return;
-                    }
+            const selectedItems = currentMetadata.entries.filter(item => selectedIds.has(item.id));
+            if (selectedItems.length === 0) {
+                showError("Please select at least one video to download.");
+                return;
+            }
 
-                    updateProgressUI(data);
+            try {
+                const response = await fetch('/api/queue/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        mode: 'batch',
+                        playlist_title: currentMetadata.title,
+                        resolution: res,
+                        items: selectedItems
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok || data.error) throw new Error(data.error || "Failed to enqueue playlist batch.");
 
-                    if (data.status === 'completed') {
-                        clearInterval(pollInterval);
-                        document.getElementById('statusText').innerHTML = `<i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> Download Complete!`;
-                        document.getElementById('completeAction').classList.remove('hidden');
-                        document.getElementById('saveFileBtn').href = `/api/file/${jobId}`;
-                        document.getElementById('downloadBtn').disabled = false;
-                    } else if (data.status === 'error') {
-                        clearInterval(pollInterval);
-                        showError(data.error || 'Download encountered an error.');
-                        document.getElementById('downloadBtn').disabled = false;
-                    }
-                } catch (err) {
-                    console.error("Polling error:", err);
-                }
-            }, 1000);
-        }
-
-        function updateProgressUI(data) {
-            const percent = data.percent || 0;
-            document.getElementById('progressBar').style.width = `${percent}%`;
-            document.getElementById('percentText').innerText = `${percent.toFixed(1)}%`;
-            document.getElementById('sizeText').innerText = `${data.downloaded || '0 B'} / ${data.total || '0 B'}`;
-            document.getElementById('speedText').innerText = data.speed || 'N/A';
-            document.getElementById('etaText').innerText = data.eta || 'N/A';
-
-            if (data.status === 'downloading') {
-                document.getElementById('statusText').innerHTML = `<i class="fa-solid fa-spinner spinner"></i> Downloading ${percent < 100 ? 'stream...' : 'finalizing...'}`;
-            } else if (data.status === 'merging') {
-                document.getElementById('statusText').innerHTML = `<i class="fa-solid fa-gears spinner"></i> Merging Full HD Video & Audio with FFmpeg...`;
+                document.getElementById('playlistCard').classList.add('hidden');
+                fetchQueue();
+            } catch (err) {
+                showError(err.message);
             }
         }
+
+        async function cancelJob(jobId) {
+            try {
+                await fetch('/api/queue/control', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ action: 'cancel', job_id: jobId })
+                });
+                fetchQueue();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function clearCompletedQueue() {
+            try {
+                await fetch('/api/queue/control', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ action: 'clear' })
+                });
+                fetchQueue();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function fetchQueue() {
+            try {
+                const res = await fetch('/api/queue');
+                const data = await res.json();
+
+                document.getElementById('statActive').innerText = data.active_count || 0;
+                document.getElementById('statQueued').innerText = data.queued_count || 0;
+                document.getElementById('statCompleted').innerText = data.completed_count || 0;
+
+                renderActiveBatches(data.batches || []);
+                renderQueueList(data.jobs || []);
+            } catch (err) {
+                console.error("Queue poll error:", err);
+            }
+        }
+
+        function renderActiveBatches(batches) {
+            const container = document.getElementById('activeBatchesContainer');
+            if (!batches || batches.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = batches.map(b => {
+                const percent = b.total_count > 0 ? (b.completed_count / b.total_count * 100).toFixed(1) : 0;
+                return `
+                    <div class="batch-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                            <strong><i class="fa-solid fa-list-ol"></i> Playlist: ${b.title}</strong>
+                            <span style="font-size: 0.85rem; font-weight: 600;">${b.completed_count} / ${b.total_count} videos (${percent}%)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${percent}%;"></div>
+                        </div>
+                        ${b.completed_count > 0 ? `
+                            <div style="margin-top: 0.6rem; text-align: right;">
+                                <a href="/api/batch/${b.batch_id}/zip" class="button btn-sm btn-success" style="text-decoration: none; color: white; display: inline-flex; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-file-zipper"></i> Download Playlist ZIP (${b.completed_count})
+                                </a>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQueueList(jobs) {
+            const container = document.getElementById('queueList');
+            if (!jobs || jobs.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.9rem;">
+                        <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; opacity: 0.5;"></i>
+                        No downloads in queue. Paste a YouTube link above to get started!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = jobs.map(j => {
+                const statusClass = `status-${j.status}`;
+                return `
+                    <div class="job-row">
+                        <div class="job-info-line">
+                            <div class="job-title-box">
+                                <span class="badge-status ${statusClass}">${j.status}</span>
+                                <span class="job-title" title="${j.title}">${j.title}</span>
+                                <span style="font-size: 0.75rem; background: #334155; padding: 2px 6px; border-radius: 4px;">${j.resolution}</span>
+                            </div>
+                            <div>
+                                ${j.status === 'completed' ? `
+                                    <a href="/api/file/${j.job_id}" class="button btn-sm btn-success" style="text-decoration: none; color: white; display: inline-flex; gap: 0.3rem;">
+                                        <i class="fa-solid fa-download"></i> Save File
+                                    </a>
+                                ` : ''}
+                                ${(j.status === 'downloading' || j.status === 'queued' || j.status === 'merging') ? `
+                                    <button class="btn-secondary btn-sm" onclick="cancelJob('${j.job_id}')" style="color: #fca5a5;">
+                                        <i class="fa-solid fa-xmark"></i> Cancel
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        ${(j.status === 'downloading' || j.status === 'merging' || j.status === 'completed') ? `
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: ${j.percent}%;"></div>
+                            </div>
+                        ` : ''}
+
+                        <div class="job-meta">
+                            <span><i class="fa-solid fa-hard-drive"></i> ${j.downloaded} / ${j.total}</span>
+                            <span><i class="fa-solid fa-bolt"></i> ${j.speed}</span>
+                            <span><i class="fa-solid fa-clock"></i> ETA: ${j.eta}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Start polling queue status every 1 second
+        setInterval(fetchQueue, 1000);
+        fetchQueue();
     </script>
 </body>
 </html>
