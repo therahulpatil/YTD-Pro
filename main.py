@@ -11,6 +11,7 @@ except ImportError:
         BRIGHT = RESET_ALL = ""
 
 from downloader import extract_info, download_video
+from utils import get_default_downloads_dir
 
 def draw_progress_bar(percent, width=30):
     filled = int(width * percent / 100)
@@ -57,7 +58,7 @@ def main():
         return
 
     quality_map = {'1': '1080p', '2': '720p', '3': '4k', '4': 'audio'}
-    output_directory = os.path.join(os.getcwd(), "downloads")
+    output_directory = get_default_downloads_dir()
 
     if info.get('is_playlist'):
         print(f"\n{Fore.GREEN}✔ Playlist Found:{Style.RESET_ALL}")

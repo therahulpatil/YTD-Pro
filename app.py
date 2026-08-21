@@ -1,11 +1,12 @@
 import os
 from flask import Flask, render_template, request, jsonify, send_file
+from utils import get_default_downloads_dir
 from downloader import extract_info
 from queue_manager import QueueManager
 
 app = Flask(__name__)
 
-DOWNLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "downloads")
+DOWNLOAD_DIR = get_default_downloads_dir()
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 # Initialize QueueManager with max 2 concurrent downloads

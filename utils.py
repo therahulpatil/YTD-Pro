@@ -46,3 +46,20 @@ def format_seconds(seconds: float) -> str:
 def sanitize_filename(filename: str) -> str:
     """Sanitizes string for safe filesystem usage."""
     return re.sub(r'[\\/*?:"<>|]', "", filename).strip()
+
+def get_default_downloads_dir() -> str:
+    r"""
+    Returns OS user default Downloads directory.
+    E.g. C:\Users\<User>\Downloads\YTD-Pro or ~/Downloads/YTD-Pro
+    """
+    home = os.path.expanduser('~')
+    user_downloads = os.path.join(home, 'Downloads', 'YTD-Pro')
+    try:
+        os.makedirs(user_downloads, exist_ok=True)
+        return user_downloads
+    except Exception:
+        # Fallback to local downloads folder if permission restricted
+        local_dir = os.path.join(os.getcwd(), 'downloads')
+        os.makedirs(local_dir, exist_ok=True)
+        return local_dir
+

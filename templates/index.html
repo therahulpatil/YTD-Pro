@@ -708,6 +708,8 @@
             }).join('');
         }
 
+        const autoDownloadedJobs = new Set();
+
         function renderQueueList(jobs) {
             const container = document.getElementById('queueList');
             if (!jobs || jobs.length === 0) {
@@ -719,6 +721,19 @@
                 `;
                 return;
             }
+
+            jobs.forEach(j => {
+                if (j.status === 'completed' && !autoDownloadedJobs.has(j.job_id)) {
+                    autoDownloadedJobs.add(j.job_id);
+                    // Automatically trigger browser download to user's default download folder
+                    const a = document.createElement('a');
+                    a.href = `/api/file/${j.job_id}`;
+                    a.download = j.filename || '';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+            });
 
             container.innerHTML = jobs.map(j => {
                 const statusClass = `status-${j.status}`;
