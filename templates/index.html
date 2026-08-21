@@ -3,23 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YTD-Pro v2.0 — Playlist Downloader & Queue Manager</title>
+    <title>YTD-Pro — YouTube Full HD Video & Playlist Downloader</title>
     <!-- Google Fonts & Font Awesome Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
+            --bg-color: #0b0f19;
+            --card-bg: rgba(21, 29, 48, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
             --card-inner: #0f172a;
             --primary: #ef4444;
-            --primary-hover: #dc2626;
+            --primary-gradient: linear-gradient(135deg, #ef4444 0%, #8b5cf6 100%);
+            --primary-hover: linear-gradient(135deg, #dc2626 0%, #7c3aed 100%);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #6366f1;
             --accent-hover: #4f46e5;
-            --border-color: #334155;
-            --success: #22c55e;
+            --border-color: #1e293b;
+            --success: #10b981;
             --warning: #f59e0b;
         }
 
@@ -27,38 +29,69 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
         body {
             background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 20% 20%, rgba(239, 68, 68, 0.08) 0px, transparent 50%),
+                radial-gradient(at 80% 80%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem 1rem;
+            padding: 2.5rem 1rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 920px;
             width: 100%;
         }
 
         header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
 
-        header i {
-            color: var(--primary);
-            font-size: 3.5rem;
-            margin-bottom: 0.5rem;
+        .logo-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4);
+            margin-bottom: 1rem;
+        }
+
+        .logo-box i {
+            color: white;
+            font-size: 2.2rem;
         }
 
         header h1 {
-            font-size: 2.2rem;
-            font-weight: 700;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
             background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -68,102 +101,118 @@
             color: var(--text-muted);
             font-size: 1rem;
             margin-top: 0.4rem;
-        }
-
-        .version-badge {
-            background: linear-gradient(135deg, #ef4444, #6366f1);
-            color: white;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            margin-left: 0.5rem;
-            vertical-align: middle;
+            font-weight: 400;
         }
 
         .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.8rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
         }
 
         .input-group {
             display: flex;
-            gap: 0.75rem;
+            gap: 0.85rem;
+            position: relative;
+        }
+
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
         }
 
         input[type="text"] {
-            flex: 1;
-            background-color: var(--card-inner);
+            width: 100%;
+            background-color: rgba(15, 23, 42, 0.8);
             border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.9rem 1.2rem;
+            border-radius: 14px;
+            padding: 1rem 1.2rem 1rem 3rem;
             color: var(--text-main);
             font-size: 1rem;
             outline: none;
-            transition: all 0.2s ease;
+            transition: all 0.25s ease;
         }
 
         input[type="text"]:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background-color: rgba(15, 23, 42, 0.95);
         }
 
         button {
-            background-color: var(--primary);
+            background: var(--primary-gradient);
             color: white;
             border: none;
-            border-radius: 10px;
-            padding: 0.85rem 1.4rem;
+            border-radius: 14px;
+            padding: 1rem 1.6rem;
             font-size: 0.95rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            transition: all 0.2s ease;
+            gap: 0.6rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px -4px rgba(239, 68, 68, 0.3);
         }
 
         button:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(239, 68, 68, 0.45);
         }
 
         button.btn-accent {
-            background-color: var(--accent);
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.3);
         }
         button.btn-accent:hover {
-            background-color: var(--accent-hover);
+            box-shadow: 0 12px 25px -4px rgba(99, 102, 241, 0.45);
         }
 
         button.btn-secondary {
-            background-color: #334155;
+            background: #1e293b;
             color: var(--text-main);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
         }
         button.btn-secondary:hover {
-            background-color: #475569;
+            background: #334155;
+            transform: translateY(-1px);
         }
 
         button.btn-sm {
-            padding: 0.4rem 0.8rem;
+            padding: 0.5rem 0.9rem;
             font-size: 0.82rem;
-            border-radius: 6px;
+            border-radius: 8px;
         }
 
         button.btn-success {
-            background-color: var(--success);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.3);
         }
         button.btn-success:hover {
-            background-color: #16a34a;
+            box-shadow: 0 12px 25px -4px rgba(16, 185, 129, 0.45);
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.55;
             cursor: not-allowed;
-            transform: none;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         .hidden {
@@ -173,7 +222,7 @@
         /* Single Video Preview */
         .video-card-body {
             display: flex;
-            gap: 1.5rem;
+            gap: 1.8rem;
             align-items: flex-start;
         }
         @media (max-width: 640px) {
@@ -184,10 +233,11 @@
 
         .thumb-box {
             position: relative;
-            width: 220px;
+            width: 240px;
             flex-shrink: 0;
-            border-radius: 10px;
+            border-radius: 12px;
             overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
         }
         .thumb-box img {
             width: 100%;
@@ -196,14 +246,15 @@
 
         .duration-tag {
             position: absolute;
-            bottom: 6px;
-            right: 6px;
-            background: rgba(0, 0, 0, 0.85);
+            bottom: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(4px);
             color: white;
             font-size: 0.75rem;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 600;
+            padding: 3px 7px;
+            border-radius: 6px;
+            font-weight: 700;
         }
 
         /* Playlist Item Table */
@@ -211,45 +262,51 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
-            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
             border-bottom: 1px solid var(--border-color);
         }
 
         .playlist-list {
-            max-height: 280px;
+            max-height: 300px;
             overflow-y: auto;
             border: 1px solid var(--border-color);
-            border-radius: 10px;
-            background-color: var(--card-inner);
-            margin: 1rem 0;
+            border-radius: 12px;
+            background-color: rgba(15, 23, 42, 0.6);
+            margin: 1.2rem 0;
         }
 
         .playlist-item {
             display: flex;
             align-items: center;
             gap: 1rem;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+            padding: 0.8rem 1.2rem;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+            transition: background 0.2s ease;
+        }
+        .playlist-item:hover {
+            background-color: rgba(30, 41, 59, 0.5);
         }
         .playlist-item:last-child {
             border-bottom: none;
         }
         .playlist-item img {
-            width: 70px;
-            height: 40px;
+            width: 75px;
+            height: 42px;
             object-fit: cover;
-            border-radius: 4px;
+            border-radius: 6px;
         }
 
         select {
-            background-color: var(--card-inner);
+            background-color: #0f172a;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+            padding: 0.65rem 1rem;
             color: var(--text-main);
             font-size: 0.9rem;
             outline: none;
+            cursor: pointer;
+            font-weight: 500;
         }
 
         /* Queue Dashboard */
@@ -257,39 +314,45 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.4rem;
         }
 
         .stat-pills {
             display: flex;
             gap: 0.8rem;
+            align-items: center;
         }
         .pill {
-            background-color: var(--card-inner);
+            background-color: rgba(15, 23, 42, 0.8);
             border: 1px solid var(--border-color);
-            padding: 0.35rem 0.75rem;
-            border-radius: 20px;
+            padding: 0.4rem 0.85rem;
+            border-radius: 30px;
             font-size: 0.82rem;
             font-weight: 500;
             color: var(--text-muted);
         }
         .pill strong {
             color: var(--text-main);
+            font-weight: 700;
         }
 
         .job-row {
-            background-color: var(--card-inner);
+            background-color: rgba(15, 23, 42, 0.7);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem 1.2rem;
-            margin-bottom: 0.8rem;
+            border-radius: 14px;
+            padding: 1.1rem 1.3rem;
+            margin-bottom: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+        .job-row:hover {
+            border-color: rgba(99, 102, 241, 0.3);
         }
 
         .job-info-line {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.7rem;
         }
 
         .job-title-box {
@@ -304,61 +367,99 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 450px;
+            max-width: 460px;
         }
 
         .badge-status {
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
-        .status-queued { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
-        .status-downloading { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
-        .status-merging { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-        .status-completed { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-        .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-        .status-canceled { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+        .status-queued { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+        .status-downloading { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+        .status-merging { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .status-completed { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .status-canceled { background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
 
         .progress-bar-bg {
             background-color: #1e293b;
-            height: 8px;
-            border-radius: 4px;
+            height: 9px;
+            border-radius: 5px;
             overflow: hidden;
-            margin: 0.4rem 0;
+            margin: 0.5rem 0;
         }
         .progress-bar-fill {
-            background: linear-gradient(90deg, #ef4444, #6366f1);
+            background: linear-gradient(90deg, #ef4444, #8b5cf6);
             height: 100%;
             width: 0%;
             transition: width 0.3s ease;
+            border-radius: 5px;
         }
 
         .job-meta {
             display: flex;
             justify-content: space-between;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
-            margin-top: 0.4rem;
+            margin-top: 0.5rem;
         }
 
         .batch-card {
-            background: rgba(99, 102, 241, 0.1);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
             border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 10px;
-            padding: 1rem;
-            margin-bottom: 1rem;
+            border-radius: 12px;
+            padding: 1.1rem;
+            margin-bottom: 1.2rem;
         }
 
         .alert-error {
             background: rgba(239, 68, 68, 0.15);
             border: 1px solid rgba(239, 68, 68, 0.4);
             color: #fca5a5;
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1rem;
+            padding: 1rem 1.2rem;
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
             font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.8rem;
+        }
+
+        footer a {
+            color: #a5b4fc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        footer a:hover {
+            color: #c7d2fe;
+            text-decoration: underline;
+        }
+
+        .version-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 0.8rem;
         }
 
         .spinner { animation: spin 1s linear infinite; }
@@ -369,24 +470,29 @@
 
     <div class="container">
         <header>
-            <i class="fa-brands fa-youtube"></i>
-            <h1>YTD-Pro <span class="version-badge">v2.0</span></h1>
-            <p>Full HD (1080p) Video, Playlist Batch Downloader & Queue Manager</p>
+            <div class="logo-box">
+                <i class="fa-brands fa-youtube"></i>
+            </div>
+            <h1>YTD-Pro</h1>
+            <p>Full HD 1080p Video & Playlist Downloader</p>
         </header>
 
         <!-- URL Input Card -->
         <div class="card">
             <div class="input-group">
-                <input type="text" id="urlInput" placeholder="Paste YouTube Video, Playlist or Channel URL..." autocomplete="off">
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-link"></i>
+                    <input type="text" id="urlInput" placeholder="Paste YouTube Video, Playlist or Channel URL here..." autocomplete="off">
+                </div>
                 <button id="fetchBtn" onclick="fetchMetadata()">
-                    <i class="fa-solid fa-magnifying-glass"></i> Fetch & Preview
+                    <i class="fa-solid fa-bolt"></i> Fetch & Preview
                 </button>
             </div>
         </div>
 
         <!-- Error Alert -->
         <div id="errorAlert" class="alert-error hidden">
-            <i class="fa-solid fa-triangle-exclamation"></i> <span id="errorText">An error occurred.</span>
+            <i class="fa-solid fa-circle-exclamation"></i> <span id="errorText">An error occurred.</span>
         </div>
 
         <!-- Single Video Card -->
@@ -397,11 +503,13 @@
                     <span id="singleDuration" class="duration-tag">00:00</span>
                 </div>
                 <div style="flex: 1;">
-                    <h3 id="singleTitle" style="font-size: 1.1rem; margin-bottom: 0.4rem;">Video Title</h3>
-                    <p id="singleAuthor" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Channel Name</p>
+                    <h3 id="singleTitle" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.4;">Video Title</h3>
+                    <p id="singleAuthor" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                        <i class="fa-solid fa-circle-user" style="margin-right: 0.3rem;"></i> <span id="authorName">Channel Name</span>
+                    </p>
 
                     <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                        <label style="font-size: 0.9rem; font-weight: 500;">Quality:</label>
+                        <label style="font-size: 0.9rem; font-weight: 600;">Quality:</label>
                         <select id="singleRes">
                             <option value="1080p" selected>1080p Full HD (Recommended)</option>
                             <option value="720p">720p HD</option>
@@ -412,7 +520,7 @@
                         </select>
 
                         <button class="btn-accent" onclick="enqueueSingle()">
-                            <i class="fa-solid fa-plus"></i> Add to Queue
+                            <i class="fa-solid fa-plus"></i> Add to Download Queue
                         </button>
                     </div>
                 </div>
@@ -423,12 +531,12 @@
         <div id="playlistCard" class="card hidden">
             <div class="playlist-header">
                 <div>
-                    <h3 id="plTitle" style="font-size: 1.2rem;">Playlist Title</h3>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem;">
-                        <i class="fa-solid fa-layer-group"></i> <span id="plCount">0</span> videos found
+                    <h3 id="plTitle" style="font-size: 1.2rem; font-weight: 700;">Playlist Title</h3>
+                    <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.3rem;">
+                        <i class="fa-solid fa-layer-group" style="margin-right: 0.3rem;"></i> <span id="plCount">0</span> videos found
                     </p>
                 </div>
-                <div style="display: flex; gap: 0.8rem; align-items: center;">
+                <div style="display: flex; gap: 0.9rem; align-items: center;">
                     <select id="plRes">
                         <option value="1080p" selected>1080p Full HD</option>
                         <option value="720p">720p HD</option>
@@ -442,19 +550,19 @@
                 </div>
             </div>
 
-            <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.85rem;">
-                <label style="cursor: pointer;"><input type="checkbox" id="selectAllCb" checked onchange="toggleSelectAll(this.checked)"> Select All</label>
+            <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.88rem;">
+                <label style="cursor: pointer; font-weight: 500;"><input type="checkbox" id="selectAllCb" checked onchange="toggleSelectAll(this.checked)"> Select All Videos</label>
             </div>
 
             <div id="playlistItemsList" class="playlist-list">
-                <!-- Dynamic Items -->
+                <!-- Dynamic Playlist Items -->
             </div>
         </div>
 
         <!-- Queue Manager Dashboard Card -->
         <div class="card">
             <div class="queue-header">
-                <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                <h3 style="font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem;">
                     <i class="fa-solid fa-list-check" style="color: var(--accent);"></i> Download Queue
                 </h3>
                 <div class="stat-pills">
@@ -472,29 +580,26 @@
 
             <!-- Queue Items List -->
             <div id="queueList">
-                <div style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.9rem;">
-                    <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; opacity: 0.5;"></i>
+                <div style="text-align: center; color: var(--text-muted); padding: 2.5rem 0; font-size: 0.95rem;">
+                    <i class="fa-solid fa-inbox" style="font-size: 2.5rem; margin-bottom: 0.8rem; display: block; opacity: 0.4;"></i>
                     No downloads in queue. Paste a YouTube link above to get started!
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <footer style="text-align: center; margin-top: 2rem; margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.88rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
-            <p style="margin-bottom: 0.5rem;">
-                Crafted with <i class="fa-solid fa-heart" style="color: #ef4444;"></i> by 
-                <a href="https://github.com/therahulpatil" target="_blank" style="color: #818cf8; text-decoration: none; font-weight: 600;">
-                    <i class="fa-brands fa-github"></i> Rahul Patil
+        <footer>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">
+                Crafted with <i class="fa-solid fa-heart" style="color: #ef4444; margin: 0 2px;"></i> by 
+                <a href="https://github.com/therahulpatil" target="_blank">
+                    <i class="fa-brands fa-github" style="margin-right: 2px;"></i> The.Rahul.Patil
                 </a>
             </p>
-            <p style="margin-bottom: 0.4rem; font-size: 0.82rem;">
-                &copy; 2026 Rahul Patil. All Rights Reserved. | 
-                <a href="https://github.com/therahulpatil/YTD-Pro" target="_blank" style="color: var(--text-muted); text-decoration: none;">
-                    Repository <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i>
-                </a>
+            <p style="font-size: 0.82rem; color: var(--text-muted);">
+                &copy; 2026 The.Rahul.Patil. All Rights Reserved.
             </p>
-            <div style="margin-top: 0.6rem;">
-                <span class="version-badge" style="margin-left: 0; font-size: 0.75rem; padding: 0.2rem 0.6rem;">YTD-Pro v2.0</span>
+            <div>
+                <span class="version-tag">YTD-Pro v2.0</span>
             </div>
         </footer>
     </div>
@@ -542,7 +647,7 @@
                 document.getElementById('playlistCard').classList.add('hidden');
             } finally {
                 fetchBtn.disabled = false;
-                fetchBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Fetch & Preview`;
+                fetchBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Fetch & Preview`;
             }
         }
 
@@ -560,12 +665,12 @@
                     row.className = 'playlist-item';
                     row.innerHTML = `
                         <input type="checkbox" class="pl-item-cb" data-id="${item.id}" checked onchange="updateSelectedCount()">
-                        <img src="${item.thumbnail || 'https://via.placeholder.com/70x40'}" alt="Thumb">
+                        <img src="${item.thumbnail || 'https://via.placeholder.com/75x42'}" alt="Thumb">
                         <div style="flex: 1; overflow: hidden;">
-                            <div style="font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 #${item.index} ${item.title}
                             </div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">${item.duration}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">${item.duration}</div>
                         </div>
                     `;
                     container.appendChild(row);
@@ -579,7 +684,7 @@
                 document.getElementById('singleThumb').src = info.thumbnail;
                 document.getElementById('singleDuration').innerText = info.duration;
                 document.getElementById('singleTitle').innerText = info.title;
-                document.getElementById('singleAuthor').innerText = info.uploader;
+                document.getElementById('authorName').innerText = info.uploader;
                 document.getElementById('singleCard').classList.remove('hidden');
             }
         }
@@ -708,15 +813,15 @@
                 const percent = b.total_count > 0 ? (b.completed_count / b.total_count * 100).toFixed(1) : 0;
                 return `
                     <div class="batch-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                            <strong><i class="fa-solid fa-list-ol"></i> Playlist: ${b.title}</strong>
-                            <span style="font-size: 0.85rem; font-weight: 600;">${b.completed_count} / ${b.total_count} videos (${percent}%)</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong><i class="fa-solid fa-list-ol" style="margin-right: 0.4rem;"></i> Playlist: ${b.title}</strong>
+                            <span style="font-size: 0.85rem; font-weight: 700;">${b.completed_count} / ${b.total_count} videos (${percent}%)</span>
                         </div>
                         <div class="progress-bar-bg">
                             <div class="progress-bar-fill" style="width: ${percent}%;"></div>
                         </div>
                         ${b.completed_count > 0 ? `
-                            <div style="margin-top: 0.6rem; text-align: right;">
+                            <div style="margin-top: 0.7rem; text-align: right;">
                                 <a href="/api/batch/${b.batch_id}/zip" class="button btn-sm btn-success" style="text-decoration: none; color: white; display: inline-flex; align-items: center; gap: 0.4rem;">
                                     <i class="fa-solid fa-file-zipper"></i> Download Playlist ZIP (${b.completed_count})
                                 </a>
@@ -733,8 +838,8 @@
             const container = document.getElementById('queueList');
             if (!jobs || jobs.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.9rem;">
-                        <i class="fa-solid fa-inbox" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; opacity: 0.5;"></i>
+                    <div style="text-align: center; color: var(--text-muted); padding: 2.5rem 0; font-size: 0.95rem;">
+                        <i class="fa-solid fa-inbox" style="font-size: 2.5rem; margin-bottom: 0.8rem; display: block; opacity: 0.4;"></i>
                         No downloads in queue. Paste a YouTube link above to get started!
                     </div>
                 `;
@@ -744,7 +849,7 @@
             jobs.forEach(j => {
                 if (j.status === 'completed' && !autoDownloadedJobs.has(j.job_id)) {
                     autoDownloadedJobs.add(j.job_id);
-                    // Automatically trigger browser download to user's default download folder
+                    // Automatically trigger browser download
                     const a = document.createElement('a');
                     a.href = `/api/file/${j.job_id}`;
                     a.download = j.filename || '';
@@ -762,7 +867,7 @@
                             <div class="job-title-box">
                                 <span class="badge-status ${statusClass}">${j.status}</span>
                                 <span class="job-title" title="${j.title}">${j.title}</span>
-                                <span style="font-size: 0.75rem; background: #334155; padding: 2px 6px; border-radius: 4px;">${j.resolution}</span>
+                                <span style="font-size: 0.75rem; background: #334155; padding: 2px 6px; border-radius: 6px; font-weight: 600;">${j.resolution}</span>
                             </div>
                             <div>
                                 ${j.status === 'completed' ? `
@@ -785,9 +890,9 @@
                         ` : ''}
 
                         <div class="job-meta">
-                            <span><i class="fa-solid fa-hard-drive"></i> ${j.downloaded} / ${j.total}</span>
-                            <span><i class="fa-solid fa-bolt"></i> ${j.speed}</span>
-                            <span><i class="fa-solid fa-clock"></i> ETA: ${j.eta}</span>
+                            <span><i class="fa-solid fa-hard-drive" style="margin-right: 0.2rem;"></i> ${j.downloaded} / ${j.total}</span>
+                            <span><i class="fa-solid fa-bolt" style="margin-right: 0.2rem;"></i> ${j.speed}</span>
+                            <span><i class="fa-solid fa-clock" style="margin-right: 0.2rem;"></i> ETA: ${j.eta}</span>
                         </div>
                     </div>
                 `;

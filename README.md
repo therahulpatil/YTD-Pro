@@ -136,10 +136,10 @@ YTD/
 
 ## 👤 Author & License
 
-Developed with ❤️ by **[Rahul Patil](https://github.com/therahulpatil)**.
+Developed with ❤️ by **[The.Rahul.Patil](https://github.com/therahulpatil)**.
 
 - **GitHub Profile**: [github.com/therahulpatil](https://github.com/therahulpatil)
-- **Repository**: [YTD-Pro](https://github.com/therahulpatil/YTD-Pro)
-- **Copyright**: &copy; 2026 Rahul Patil. All Rights Reserved.
+- **Copyright**: &copy; 2026 The.Rahul.Patil. All Rights Reserved.
 - **Version**: `YTD-Pro v2.0`
+
 
