@@ -36,25 +36,29 @@ This installs:
 
 ---
 
-## 🐳 Docker Containerization
+## 🐳 Production Docker Containerization
 
-The application is fully containerized with **Docker** and **Docker Compose**.
+The application is containerized for production with **Gunicorn WSGI**, **non-root security users**, and built-in **container healthchecks**.
+
+### Production Docker Features:
+- **WSGI Server**: Powered by `Gunicorn` with worker thread pools for high-concurrency downloads.
+- **Security Best Practices**: Runs as non-root `appuser` (UID 1000).
+- **Stream Merging**: Pre-installed Linux `ffmpeg` binaries.
+- **Health Monitoring**: Automated Docker healthchecks (`HEALTHCHECK`).
+- **Volume Persistence**: Synchronizes `./downloads` directory between container and host machine via `DOWNLOAD_DIR=/app/downloads`.
 
 ### Option 1: Run using Docker Compose (Recommended)
 
-To build and launch the application container:
+Build and start the container in background mode:
 
 ```bash
 docker compose up -d
 ```
 
-Access the Web UI at **`http://127.0.0.1:5000`**.  
-All downloaded videos will automatically save to the `./downloads` folder on your host machine via volume mapping!
-
-To stop the container:
-```bash
-docker compose down
-```
+- Access Web UI: **`http://127.0.0.1:5000`**
+- View container health status: `docker compose ps`
+- View container logs: `docker compose logs -f`
+- Stop container: `docker compose down`
 
 ---
 
@@ -62,12 +66,12 @@ docker compose down
 
 1. **Build Docker image**:
    ```bash
-   docker build -t youtube-downloader-hd .
+   docker build -t ytd-pro:latest .
    ```
 
 2. **Run Docker container**:
    ```bash
-   docker run -d -p 5000:5000 -v $(pwd)/downloads:/app/downloads --name ytd-app youtube-downloader-hd
+   docker run -d -p 5000:5000 -e DOWNLOAD_DIR=/app/downloads -v $(pwd)/downloads:/app/downloads --name ytd-pro ytd-pro:latest
    ```
 
 ---

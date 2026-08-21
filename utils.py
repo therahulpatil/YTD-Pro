@@ -50,8 +50,14 @@ def sanitize_filename(filename: str) -> str:
 def get_default_downloads_dir() -> str:
     r"""
     Returns OS user default Downloads directory.
-    E.g. C:\Users\<User>\Downloads\YTD-Pro or ~/Downloads/YTD-Pro
+    Checks DOWNLOAD_DIR environment variable (for Docker / custom configs) first.
+    Falls back to C:\Users\<User>\Downloads\YTD-Pro or ~/Downloads/YTD-Pro
     """
+    env_dir = os.environ.get("DOWNLOAD_DIR")
+    if env_dir:
+        os.makedirs(env_dir, exist_ok=True)
+        return env_dir
+
     home = os.path.expanduser('~')
     user_downloads = os.path.join(home, 'Downloads', 'YTD-Pro')
     try:

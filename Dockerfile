@@ -1,32 +1,48 @@
-# Use official lightweight Python base image
+# =========================================================
+# Production-Grade Dockerfile for YTD-Pro
+# =========================================================
 FROM python:3.11-slim
 
-# Prevent Python from writing .pyc files and enable unbuffered logging
+# Set environment variables for Python & Application
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    DOWNLOAD_DIR=/app/downloads \
+    PORT=5000
 
-# Install system dependencies including FFmpeg for video & audio stream merging
+# Install system dependencies (FFmpeg for video/audio stream merging & curl for healthcheck)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg curl && \
+    apt-get install -y --no-install-recommends \
+        ffmpeg \
+        curl \
+        ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-# Set working directory inside container
+# Create a non-root system user for security
+RUN useradd -u 1000 -m -s /bin/bash appuser
+
+# Set working directory
 WORKDIR /app
 
-# Copy requirements file first to leverage Docker layer caching
-COPY requirements.txt .
+# Create downloads directory & grant permissions to non-root appuser
+RUN mkdir -p /app/downloads && \
+    chown -R appuser:appuser /app
 
-# Install Python dependencies
+# Copy requirements and install dependencies
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application files
-COPY . .
+# Copy application source code
+COPY --chown=appuser:appuser . .
 
-# Ensure downloads directory exists
-RUN mkdir -p /app/downloads
+# Switch to non-root user
+USER appuser
 
-# Expose Flask Web App port
+# Expose application port
 EXPOSE 5000
 
-# Default command runs the Flask Web application
-CMD ["python", "app.py"]
+# Container Healthcheck
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:5000/ || exit 1
+
+# Production WSGI Server Startup Command (Gunicorn)
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "app:app"]
