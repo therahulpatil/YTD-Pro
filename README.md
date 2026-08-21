@@ -131,3 +131,15 @@ YTD/
 
 - **FFmpeg Warning**: If system FFmpeg is missing, the application automatically uses `imageio-ffmpeg`. Ensure `imageio-ffmpeg` is installed via `pip install imageio-ffmpeg`.
 - **Bot Detection / Download Error**: `yt-dlp` updates regularly to bypass YouTube changes. If you encounter issue downloading a specific video, update `yt-dlp` via `pip install --upgrade yt-dlp`.
+
+---
+
+## 👤 Author & License
+
+Developed with ❤️ by **[Rahul Patil](https://github.com/therahulpatil)**.
+
+- **GitHub Profile**: [github.com/therahulpatil](https://github.com/therahulpatil)
+- **Repository**: [YTD-Pro](https://github.com/therahulpatil/YTD-Pro)
+- **Copyright**: &copy; 2026 Rahul Patil. All Rights Reserved.
+- **Version**: `YTD-Pro v2.0`
+
